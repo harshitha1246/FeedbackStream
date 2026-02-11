@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FeedbackStream - Customer Feedback Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .status-box {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .status-box.success {
+            border-left-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .status-box.error {
+            border-left-color: #f44336;
+            background: #fdf5f3;
+        }
+
+        .sentiment-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+
+        .sentiment-positive {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .sentiment-negative {
+            background: #ffcccc;
+            color: #c62828;
+        }
+
+        .sentiment-neutral {
+            background: #ffe0b2;
+            color: #e65100;
+        }
+
+        .results-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .feedback-item {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .feedback-item h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .feedback-item p {
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .feedback-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+            color: #999;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .stat-box h3 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .stat-box p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-buttons button {
+            flex: 1;
+            padding: 10px 15px;
+            font-size: 0.95em;
+        }
+
+        .filter-buttons button.active {
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 30px 20px;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 FeedbackStream</h1>
+            <p>Real-time Customer Feedback Analysis</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Submit Form -->
+            <div class="card">
+                <h2>📝 Submit Feedback</h2>
+                
+                <div id="submitStatus"></div>
+
+                <form id="feedbackForm">
+                    <div class="form-group">
+                        <label for="customerId">Customer ID</label>
+                        <input type="text" id="customerId" placeholder="e.g. customer_123" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="feedbackText">Feedback Message</label>
+                        <textarea id="feedbackText" placeholder="Share your feedback..." required></textarea>
+                    </div>
+
+                    <button type="submit">Submit Feedback ✈️</button>
+                </form>
+
+                <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid #e0e0e0;">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">📊 Statistics</h3>
+                    <div class="stats-grid" id="statsGrid">
+                        <div class="stat-box">
+                            <h3>0</h3>
+                            <p>Total</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3>0</h3>
+                            <p>Positive</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3>0</h3>
+                            <p>Negative</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="card">
+                <h2>📋 Feedback Results</h2>
+
+                <div class="filter-buttons">
+                    <button id="filterAll" class="active">All</button>
+                    <button id="filterPositive">😊 Positive</button>
+                    <button id="filterNegative">😞 Negative</button>
+                    <button id="filterNeutral">😐 Neutral</button>
+                </div>
+
+                <div id="loadingSpinner" class="loading" style="display: none;">
+                    <span class="spinner"></span> Loading...
+                </div>
+
+                <div class="results-container" id="resultsContainer">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No feedback yet. Submit one to get started!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="background: #f9f9f9;">
+            <h3 style="color: #667eea; margin-bottom: 10px;">ℹ️ System Status</h3>
+            <div id="systemStatus" style="color: #666;">Checking connection...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+        let currentFilter = 'all';
+
+        // Check system status
+        async function checkSystemStatus() {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                document.getElementById('systemStatus').innerHTML = `
+                    ✅ API: ${data.status} | 
+                    ✅ Kafka: ${data.kafka} | 
+                    ✅ Database: ${data.database}
+                `;
+            } catch (error) {
+                document.getElementById('systemStatus').innerHTML = '❌ Cannot connect to API. Make sure Docker services are running!';
+            }
+        }
+
+        // Submit feedback
+        document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const customerId = document.getElementById('customerId').value;
+            const feedbackText = document.getElementById('feedbackText').value;
+
+            const feedback = {
+                customer_id: customerId,
+                feedback_text: feedbackText,
+                timestamp: new Date().toISOString()
+            };
+
+            const statusDiv = document.getElementById('submitStatus');
+            
+            try {
+                const response = await fetch(`${API_URL}/feedback`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(feedback)
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    statusDiv.innerHTML = `
+                        <div class="status-box success">
+                            ✅ Feedback submitted! Message ID: ${data.message_id}
+                        </div>
+                    `;
+                    document.getElementById('feedbackForm').reset();
+                    
+                    // Refresh results after 2 seconds
+                    setTimeout(() => {
+                        loadResults();
+                        updateStats();
+                    }, 2000);
+                } else {
+                    throw new Error('Failed to submit');
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `
+                    <div class="status-box error">
+                        ❌ Error: ${error.message}
+                    </div>
+                `;
+            }
+        });
+
+        // Load and display results
+        async function loadResults() {
+            const container = document.getElementById('resultsContainer');
+            const spinner = document.getElementById('loadingSpinner');
+            spinner.style.display = 'block';
+
+            try {
+                let url = `${API_URL}/feedback?limit=100`;
+                if (currentFilter !== 'all') {
+                    url = `${API_URL}/feedback?sentiment=${currentFilter}&limit=100`;
+                }
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                spinner.style.display = 'none';
+
+                if (data.results && data.results.length > 0) {
+                    container.innerHTML = data.results.map(item => `
+                        <div class="feedback-item">
+                            <h4>${item.customer_id}</h4>
+                            <p>${item.feedback_text}</p>
+                            <div class="feedback-meta">
+                                <span class="sentiment-badge sentiment-${item.sentiment_score}">
+                                    ${item.sentiment_score}
+                                </span>
+                                <span>${new Date(item.feedback_timestamp).toLocaleString()}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <p>No feedback found for this filter.</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                spinner.style.display = 'none';
+                container.innerHTML = `
+                    <div class="status-box error">
+                        ❌ Error loading results: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // Update statistics
+        async function updateStats() {
+            try {
+                const positive = await fetch(`${API_URL}/feedback?sentiment=positive&limit=1`).then(r => r.json());
+                const negative = await fetch(`${API_URL}/feedback?sentiment=negative&limit=1`).then(r => r.json());
+                const neutral = await fetch(`${API_URL}/feedback?sentiment=neutral&limit=1`).then(r => r.json());
+
+                const total = (positive.total || 0) + (negative.total || 0) + (neutral.total || 0);
+
+                document.getElementById('statsGrid').innerHTML = `
+                    <div class="stat-box">
+                        <h3>${total}</h3>
+                        <p>Total</p>
+                    </div>
+                    <div class="stat-box" style="background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);">
+                        <h3>${positive.total || 0}</h3>
+                        <p>Positive</p>
+                    </div>
+                    <div class="stat-box" style="background: linear-gradient(135deg, #f44336 0%, #e53935 100%);">
+                        <h3>${negative.total || 0}</h3>
+                        <p>Negative</p>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+
+        // Filter buttons
+        document.getElementById('filterAll').addEventListener('click', () => {
+            currentFilter = 'all';
+            setActiveFilter('filterAll');
+            loadResults();
+        });
+
+        document.getElementById('filterPositive').addEventListener('click', () => {
+            currentFilter = 'positive';
+            setActiveFilter('filterPositive');
+            loadResults();
+        });
+
+        document.getElementById('filterNegative').addEventListener('click', () => {
+            currentFilter = 'negative';
+            setActiveFilter('filterNegative');
+            loadResults();
+        });
+
+        document.getElementById('filterNeutral').addEventListener('click', () => {
+            currentFilter = 'neutral';
+            setActiveFilter('filterNeutral');
+            loadResults();
+        });
+
+        function setActiveFilter(buttonId) {
+            document.querySelectorAll('.filter-buttons button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(buttonId).classList.add('active');
+        }
+
+        // Initialize
+        checkSystemStatus();
+        loadResults();
+        updateStats();
+
+        // Refresh every 10 seconds
+        setInterval(() => {
+            loadResults();
+            updateStats();
+        }, 10000);
+    </script>
+</body>
+</html>

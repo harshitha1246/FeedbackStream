@@ -1,0 +1,289 @@
+{
+  "info": {
+    "name": "FeedbackStream API",
+    "description": "Event-Driven Customer Feedback Analysis Service API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["health"]
+        },
+        "description": "Check the health status of the API and its dependencies (Kafka and MySQL)"
+      }
+    },
+    {
+      "name": "Submit Positive Feedback",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"customer_001\",\n  \"feedback_text\": \"This product is absolutely amazing! Best purchase ever!\",\n  \"timestamp\": \"2026-02-10T15:00:00Z\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/feedback",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["feedback"]
+        },
+        "description": "Submit positive customer feedback for sentiment analysis"
+      }
+    },
+    {
+      "name": "Submit Negative Feedback",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"customer_002\",\n  \"feedback_text\": \"Terrible experience! Very disappointed with the quality.\",\n  \"timestamp\": \"2026-02-10T15:05:00Z\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/feedback",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["feedback"]
+        },
+        "description": "Submit negative customer feedback for sentiment analysis"
+      }
+    },
+    {
+      "name": "Submit Neutral Feedback",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"customer_003\",\n  \"feedback_text\": \"The product arrived on time. It's okay.\",\n  \"timestamp\": \"2026-02-10T15:10:00Z\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/feedback",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["feedback"]
+        },
+        "description": "Submit neutral customer feedback for sentiment analysis"
+      }
+    },
+    {
+      "name": "Get Feedback by Message ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/feedback/:message_id",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["feedback", ":message_id"],
+          "variable": [
+            {
+              "key": "message_id",
+              "value": "REPLACE_WITH_ACTUAL_MESSAGE_ID",
+              "description": "UUID message ID returned from POST /feedback"
+            }
+          ]
+        },
+        "description": "Retrieve specific feedback and its sentiment analysis by message ID"
+      }
+    },
+    {
+      "name": "Get Positive Feedback",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/feedback?sentiment=positive&page=1&limit=10",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["feedback"],
+          "query": [
+            {
+              "key": "sentiment",
+              "value": "positive"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "description": "Retrieve all feedback with positive sentiment (paginated)"
+      }
+    },
+    {
+      "name": "Get Negative Feedback",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/feedback?sentiment=negative&page=1&limit=10",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["feedback"],
+          "query": [
+            {
+              "key": "sentiment",
+              "value": "negative"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "description": "Retrieve all feedback with negative sentiment (paginated)"
+      }
+    },
+    {
+      "name": "Get Neutral Feedback",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/feedback?sentiment=neutral&page=1&limit=10",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["feedback"],
+          "query": [
+            {
+              "key": "sentiment",
+              "value": "neutral"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "description": "Retrieve all feedback with neutral sentiment (paginated)"
+      }
+    },
+    {
+      "name": "Error - Missing Required Field",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"customer_999\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/feedback",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["feedback"]
+        },
+        "description": "Test error handling - missing required fields"
+      }
+    },
+    {
+      "name": "Error - Invalid Timestamp",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"customer_999\",\n  \"feedback_text\": \"Test feedback\",\n  \"timestamp\": \"invalid-timestamp\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/feedback",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["feedback"]
+        },
+        "description": "Test error handling - invalid timestamp format"
+      }
+    },
+    {
+      "name": "Error - Invalid Message ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/feedback/invalid-uuid",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["feedback", "invalid-uuid"]
+        },
+        "description": "Test error handling - invalid UUID format"
+      }
+    },
+    {
+      "name": "Error - Invalid Sentiment",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/feedback?sentiment=invalid",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["feedback"],
+          "query": [
+            {
+              "key": "sentiment",
+              "value": "invalid"
+            }
+          ]
+        },
+        "description": "Test error handling - invalid sentiment parameter"
+      }
+    }
+  ]
+}
